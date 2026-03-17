@@ -1,0 +1,241 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subnet Trader Desk</title>
+  <link rel="stylesheet" href="/ui/assets/ui.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar panel">
+      <div class="brand-block">
+        <p class="eyebrow">Momentum TAO</p>
+        <h1>Subnet Trader Desk</h1>
+        <p class="hero-copy" id="hero-copy">Monitoring profitability, risk controls, and the latest execution activity.</p>
+      </div>
+      <nav class="route-nav" aria-label="Dashboard routes">
+        <a href="/ui" id="nav-dashboard">Dashboard</a>
+        <a href="/ui/fills" id="nav-fills">Fills</a>
+        <a href="/ui/decisions" id="nav-decisions">Decisions</a>
+      </nav>
+      <div class="header-side">
+        <div class="badge-row">
+          <span id="mode-badge" class="badge badge-accent">Loading mode</span>
+          <span id="pause-badge" class="badge badge-neutral">Loading state</span>
+          <span id="kill-switch-badge" class="badge badge-neutral">Loading kill switch</span>
+          <span id="header-stale" class="badge badge-stale hidden">STALE</span>
+        </div>
+        <dl class="header-metrics">
+          <div>
+            <dt>Last rebalance</dt>
+            <dd id="last-rebalance">Never</dd>
+          </div>
+          <div>
+            <dt>Exit watch</dt>
+            <dd id="last-exit-watch">Never</dd>
+          </div>
+        </dl>
+        <div class="header-actions">
+          <button id="refresh-all" type="button">Refresh</button>
+          <button id="run-rebalance-action" type="button" disabled>Rebalance now</button>
+          <button id="pause-resume-action" type="button">Pause bot</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <section class="panel kpi-panel" aria-labelledby="kpi-heading">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Performance</p>
+            <h2 id="kpi-heading">At-a-glance KPIs</h2>
+          </div>
+          <span id="kpi-stale" class="badge badge-stale hidden">STALE</span>
+        </div>
+        <p id="kpi-error" class="panel-error hidden" role="status" aria-live="polite"></p>
+        <div class="kpi-grid">
+          <article class="kpi-card"><span class="kpi-label">Current Equity</span><strong id="kpi-current-equity" class="kpi-value skeleton-line">--</strong><span id="kpi-current-equity-meta" class="kpi-meta">Waiting for data</span></article>
+          <article class="kpi-card"><span class="kpi-label">Total Return TAO</span><strong id="kpi-total-return-tao" class="kpi-value skeleton-line">--</strong><span id="kpi-total-return-tao-meta" class="kpi-meta">Waiting for data</span></article>
+          <article class="kpi-card"><span class="kpi-label">Total Return %</span><strong id="kpi-total-return-pct" class="kpi-value skeleton-line">--</strong><span id="kpi-total-return-pct-meta" class="kpi-meta">Waiting for data</span></article>
+          <article class="kpi-card"><span class="kpi-label">Realized PnL</span><strong id="kpi-realized-pnl" class="kpi-value skeleton-line">--</strong><span id="kpi-realized-pnl-meta" class="kpi-meta">Waiting for data</span></article>
+          <article class="kpi-card"><span class="kpi-label">Unrealized PnL</span><strong id="kpi-unrealized-pnl" class="kpi-value skeleton-line">--</strong><span id="kpi-unrealized-pnl-meta" class="kpi-meta">Waiting for data</span></article>
+          <article class="kpi-card"><span class="kpi-label">Win Rate</span><strong id="kpi-win-rate" class="kpi-value skeleton-line">--</strong><span id="kpi-win-rate-meta" class="kpi-meta">Waiting for data</span></article>
+          <article class="kpi-card"><span class="kpi-label">Max Drawdown</span><strong id="kpi-max-drawdown" class="kpi-value skeleton-line">--</strong><span id="kpi-max-drawdown-meta" class="kpi-meta">Waiting for data</span></article>
+          <article class="kpi-card"><span class="kpi-label">Open Positions</span><strong id="kpi-open-positions" class="kpi-value skeleton-line">--</strong><span id="kpi-open-positions-meta" class="kpi-meta">Waiting for data</span></article>
+        </div>
+      </section>
+
+      <section class="panel chart-panel" aria-labelledby="chart-heading">
+        <div class="panel-head chart-head">
+          <div>
+            <p class="eyebrow">Equity Curve</p>
+            <h2 id="chart-heading">Performance over time</h2>
+          </div>
+          <div class="chart-controls" role="group" aria-label="Chart range">
+            <button type="button" class="range-button is-active" data-range="24h">24H</button>
+            <button type="button" class="range-button" data-range="7d">7D</button>
+            <button type="button" class="range-button" data-range="30d">30D</button>
+            <button type="button" class="range-button" data-range="all">ALL</button>
+            <span id="chart-stale" class="badge badge-stale hidden">STALE</span>
+          </div>
+        </div>
+        <p id="chart-error" class="panel-error hidden" role="status" aria-live="polite"></p>
+        <div id="equity-chart" class="chart-surface" aria-live="polite">
+          <div class="chart-placeholder shimmer-block"></div>
+        </div>
+        <p id="chart-summary" class="chart-summary">Loading equity history.</p>
+      </section>
+
+      <aside class="status-rail">
+        <section class="panel rail-panel" aria-labelledby="status-heading">
+          <div class="panel-head compact-head">
+            <div>
+              <p class="eyebrow">System</p>
+              <h2 id="status-heading">Status rail</h2>
+            </div>
+            <span id="system-stale" class="badge badge-stale hidden">STALE</span>
+          </div>
+          <p id="status-error" class="panel-error hidden" role="status" aria-live="polite"></p>
+          <dl class="status-list">
+            <div><dt>Mode</dt><dd id="status-mode">Waiting for data</dd></div>
+            <div><dt>Degraded</dt><dd id="status-degraded">Waiting for data</dd></div>
+            <div><dt>Last error</dt><dd id="status-last-error">None</dd></div>
+            <div><dt>Unstaked TAO</dt><dd id="status-unstaked">--</dd></div>
+            <div><dt>Deployed TAO</dt><dd id="status-deployed">--</dd></div>
+            <div><dt>Total equity</dt><dd id="status-total-equity">--</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel rail-panel" aria-labelledby="rpc-heading">
+          <div class="panel-head compact-head">
+            <div>
+              <p class="eyebrow">Connectivity</p>
+              <h2 id="rpc-heading">RPC endpoint health</h2>
+            </div>
+          </div>
+          <div id="rpc-list" class="rpc-list">
+            <div class="rpc-item skeleton-block"></div>
+            <div class="rpc-item skeleton-block"></div>
+          </div>
+        </section>
+
+        <section class="panel rail-panel" aria-labelledby="export-heading">
+          <div class="panel-head compact-head">
+            <div>
+              <p class="eyebrow">Operations</p>
+              <h2 id="export-heading">Export shortcut</h2>
+            </div>
+          </div>
+          <p class="rail-copy">Create fresh CSV exports for fills, decisions, and metrics without leaving the dashboard.</p>
+          <button id="export-data" type="button">Export ledger CSVs</button>
+          <p id="export-error" class="panel-error hidden" role="status" aria-live="polite"></p>
+          <ul id="export-results" class="export-results"></ul>
+        </section>
+      </aside>
+
+      <section class="panel table-panel" aria-labelledby="positions-heading">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Holdings</p>
+            <h2 id="positions-heading">Open positions</h2>
+          </div>
+          <span id="positions-stale" class="badge badge-stale hidden">STALE</span>
+        </div>
+        <p id="positions-error" class="panel-error hidden" role="status" aria-live="polite"></p>
+        <div id="positions-empty" class="empty-state hidden">
+          <strong>No paper trades recorded yet</strong>
+          <span>Bot is collecting signals and waiting for valid entries.</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Netuid</th>
+                <th>Symbol</th>
+                <th>Alpha Amount</th>
+                <th>Entry Price</th>
+                <th>Last Price</th>
+                <th>Market Value</th>
+                <th>Return %</th>
+                <th>Peak Price</th>
+                <th>Score</th>
+                <th>Updated At</th>
+              </tr>
+            </thead>
+            <tbody id="positions-body">
+              <tr><td colspan="10"><div class="row-skeleton"></div></td></tr>
+              <tr><td colspan="10"><div class="row-skeleton"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel table-panel focus-panel" id="fills-section" aria-labelledby="fills-heading">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Blotter</p>
+            <h2 id="fills-heading">Recent fills</h2>
+          </div>
+          <div class="panel-head-actions">
+            <a href="/ui/fills" class="panel-link">Expanded view</a>
+            <span id="fills-stale" class="badge badge-stale hidden">STALE</span>
+          </div>
+        </div>
+        <p id="fills-error" class="panel-error hidden" role="status" aria-live="polite"></p>
+        <div id="fills-empty" class="empty-state hidden">
+          <strong>No paper trades recorded yet</strong>
+          <span>Recent simulated or live fills will appear here once execution begins.</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Side</th>
+                <th>Netuid</th>
+                <th>Symbol</th>
+                <th>Amount TAO</th>
+                <th>Amount Alpha</th>
+                <th>Executed Price</th>
+                <th>Slippage %</th>
+                <th>Reason</th>
+                <th>Endpoint</th>
+              </tr>
+            </thead>
+            <tbody id="fills-body">
+              <tr><td colspan="10"><div class="row-skeleton"></div></td></tr>
+              <tr><td colspan="10"><div class="row-skeleton"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel decision-panel focus-panel" id="decisions-section" aria-labelledby="decisions-heading">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Audit Feed</p>
+            <h2 id="decisions-heading">Recent decisions</h2>
+          </div>
+          <div class="panel-head-actions">
+            <a href="/ui/decisions" class="panel-link">Expanded view</a>
+            <span id="decisions-stale" class="badge badge-stale hidden">STALE</span>
+          </div>
+        </div>
+        <p id="decisions-error" class="panel-error hidden" role="status" aria-live="polite"></p>
+        <div id="decisions-empty" class="empty-state hidden">
+          <strong>No decisions captured yet</strong>
+          <span>Candidate rankings, skips, fills, and kill switch events will stream in here.</span>
+        </div>
+        <div id="decisions-list" class="decision-list">
+          <article class="decision-item skeleton-block"></article>
+          <article class="decision-item skeleton-block"></article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/ui/assets/ui.js"></script>
+</body>
+</html>
+
+
